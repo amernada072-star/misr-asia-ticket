@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misr Asia Tourism | Electronic Boarding Pass</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --burgundy: #5C0A1D;
+      --burgundy-dark: #3E0512;
+      --gold: #C9A24B;
+      --gold-light: #E6C87A;
+      --beige: #FAF6EE;
+      --beige-dark: #EFE6D5;
+      --text-dark: #23181A;
+      --text-muted: #6E5D61;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #2b060f 0%, #5C0A1D 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      color: var(--text-dark);
+      gap: 14px;
+    }
+
+    .boarding-pass {
+      width: 100%;
+      max-width: 960px;
+      background: var(--beige);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: grid;
+      grid-template-columns: 2.3fr 1fr;
+      border: 2px solid var(--gold);
+    }
+
+    .main-ticket {
+      border-right: 2px dashed #cbbba0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ticket-header {
+      background: var(--burgundy);
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--gold);
+      background: var(--burgundy-dark);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      letter-spacing: 1px;
+      color: var(--gold-light);
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #e2d5d8;
+      display: block;
+    }
+
+    .pass-badge {
+      text-align: right;
+    }
+
+    .pass-badge h2 {
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    .sample-tag {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--gold);
+      color: #23181A;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .ticket-body {
+      padding: 22px 24px;
+    }
+
+    .field-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .passenger-name {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--burgundy);
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+    }
+
+    .route-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--beige-dark);
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #dfd3be;
+    }
+
+    .city h3 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--burgundy);
+    }
+
+    .city p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .plane-divider {
+      flex: 1;
+      text-align: center;
+      padding: 0 16px;
+      color: var(--gold);
+    }
+
+    .plane-line {
+      border-top: 2px dashed var(--gold);
+      position: relative;
+      margin: 10px 0 2px;
+    }
+
+    .plane-icon {
+      background: var(--beige-dark);
+      padding: 0 8px;
+      position: relative;
+      top: -12px;
+      font-size: 18px;
+      color: var(--burgundy);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .detail-box {
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e6dccb;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      min-height: 20px;
+    }
+
+    .blank-line {
+      display: inline-block;
+      width: 65%;
+      border-bottom: 1.5px solid #998a8d;
+      height: 15px;
+    }
+
+    .ticket-footer {
+      background: var(--beige-dark);
+      padding: 10px 24px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--burgundy);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-top: 1px solid #dfd3be;
+    }
+
+    .stub-ticket {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fffdf9;
+    }
+
+    .stub-header {
+      background: var(--burgundy);
+      color: var(--gold-light);
+      padding: 18px 20px;
+      border-bottom: 3px solid var(--gold);
+      text-align: center;
+    }
+
+    .stub-header h3 {
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .stub-header span {
+      font-size: 10px;
+      color: #fff;
+      letter-spacing: 1.5px;
+    }
+
+    .stub-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stub-route {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--burgundy);
+    }
+
+    .stub-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .qr-section {
+      margin-top: 4px;
+      padding: 12px;
+      background: var(--beige);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    #qrcode {
+      padding: 8px;
+      background: #fff;
+      border-radius: 8px;
+    }
+
+    #qrcode img, #qrcode canvas {
+      display: block;
+      width: 130px !important;
+      height: 130px !important;
+    }
+
+    .qr-caption {
+      margin-top: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--burgundy);
+      letter-spacing: 0.5px;
+    }
+
+    .stub-footer {
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--burgundy);
+      background: var(--beige-dark);
+      border-top: 1px solid #dfd3be;
+    }
+
+    .print-action {
+      background: var(--gold);
+      color: #23181A;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .print-action:hover {
+      background: var(--gold-light);
+    }
+
+    @media (max-width: 780px) {
+      .boarding-pass {
+        grid-template-columns: 1fr;
+      }
+      .main-ticket {
+        border-right: none;
+        border-bottom: 2px dashed #cbbba0;
+      }
+      .ticket-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .pass-badge {
+        text-align: left;
+      }
+      .details-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .route-row {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+      }
+      .city[style*="text-align: right"] {
+        text-align: center !important;
+      }
+      .plane-divider {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .print-action {
+        display: none !important;
+      }
+      .boarding-pass {
+        box-shadow: none;
+        max-width: 100%;
+        grid-template-columns: 2.3fr 1fr;
+      }
+      .main-ticket {
+        border-right: 2px dashed #cbbba0;
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="boarding-pass">
+    <div class="main-ticket">
+      <div class="ticket-header">
+        <div class="brand">
+          <div class="brand-logo">✈</div>
+          <div class="brand-text">
+            <h1>MISR ASIA TOURISM</h1>
+            <span>TRAVEL &amp; TOURS</span>
+          </div>
+        </div>
+        <div class="pass-badge">
+          <h2>ELECTRONIC BOARDING PASS</h2>
+          <div class="sample-tag">SAMPLE – NOT VALID FOR TRAVEL</div>
+        </div>
+      </div>
+
+      <div class="ticket-body">
+        <div class="field-label">Passenger Name</div>
+        <div class="passenger-name">NADA AMER ALI MAHMOUD</div>
+
+        <div class="route-row">
+          <div class="city">
+            <div class="field-label">From</div>
+            <h3>CAI</h3>
+            <p>Cairo International Airport</p>
+          </div>
+
+          <div class="plane-divider">
+            <div style="font-size: 11px; font-weight: 700; color: #5C0A1D;">DIRECT FLIGHT</div>
+            <div class="plane-line">
+              <span class="plane-icon">✈</span>
+            </div>
+          </div>
+
+          <div class="city" style="text-align: right;">
+            <div class="field-label">To</div>
+            <h3>LXR</h3>
+            <p>Luxor International Airport</p>
+          </div>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-box">
+            <div class="field-label">Airline</div>
+            <div class="detail-value">EgyptAir</div>
+          </div>
+
+          <div class="detail-box">
+            <div class="field-label">Flight Number</div>
+            <div class="detail-value"><span class="blank-line"></span></div>
+          </div>
+
+          <div class="detail-box">
+            <div class="field-label">Date</div>
+            <div class="detail-value">20 December 2026</div>
+          </div>
+
+          <div class="detail-box">
+            <div class="field-label">Departure Time</div>
+            <div class="detail-value">09:00 AM</div>
+          </div>
+
+          <div class="detail-box">
+            <div class="field-label">Class</div>
+            <div class="detail-value">Economy</div>
+          </div>
+
+          <div class="detail-box">
+            <div class="field-label">Seat</div>
+            <div class="detail-value"><span class="blank-line"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticket-footer">
+        <span>BOOKING REF: MAT-ND2026</span>
+        <span>ACADEMIC PROJECT SPECIMEN • MISR ASIA TOURISM</span>
+      </div>
+    </div>
+
+    <div class="stub-ticket">
+      <div class="stub-header">
+        <h3>MISR ASIA TOURISM</h3>
+        <span>BOARDING PASS STUB</span>
+      </div>
+
+      <div class="stub-body">
+        <div>
+          <div class="field-label">Passenger</div>
+          <div style="font-size: 13px; font-weight: 800; color: var(--burgundy);">
+            NADA AMER ALI MAHMOUD
+          </div>
+        </div>
+
+        <div class="stub-route">CAI ✈ LXR</div>
+
+        <div class="stub-mini-grid">
+          <div>
+            <div class="field-label">Date</div>
+            <strong>20 DEC 2026</strong>
+          </div>
+          <div>
+            <div class="field-label">Time</div>
+            <strong>09:00 AM</strong>
+          </div>
+          <div>
+            <div class="field-label">Flight</div>
+            <span>—</span>
+          </div>
+          <div>
+            <div class="field-label">Seat</div>
+            <span>—</span>
+          </div>
+        </div>
+
+        <div class="qr-section">
+          <div id="qrcode"></div>
+          <div class="qr-caption">SCAN TO OPEN ONLINE BOARDING PASS</div>
+        </div>
+      </div>
+
+      <div class="stub-footer">SAMPLE – NOT VALID FOR TRAVEL</div>
+    </div>
+  </div>
+
+  <button class="print-action" onclick="window.print()">طباعة / حفظ نسخة ورقية (PDF)</button>
+
+  <script>
+    const qrContainer = document.getElementById("qrcode");
+    const currentUrl = window.location.href;
+    const targetUrl = (currentUrl.startsWith("http://") || currentUrl.startsWith("https://"))
+      ? currentUrl
+      : "https://misr-asia-tourism-ticket.netlify.app";
+
+    new QRCode(qrContainer, {
+      text: targetUrl,
+      width: 150,
+      height: 150,
+      colorDark: "#23181A",
+      colorLight: "#FFFFFF",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  </script>
+</body>
+</html>
